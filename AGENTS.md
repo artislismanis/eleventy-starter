@@ -112,7 +112,7 @@ PurgeCSS safelist patterns merge from three layers — see `README.md` for the m
 
 ## Dependencies & security
 
-- **Node 24 LTS.** Pinned in `.nvmrc`, `engines` (`>=24`), the devcontainer image, and CI (via `.nvmrc`).
+- **Node 26 LTS.** Pinned in `.nvmrc`, `engines` (`>=26`), the devcontainer image, and CI (via `.nvmrc`).
 - **`overrides` in `package.json`** force a version of a _transitive_ dep. Most clear an advisory. `glob` clears a deprecation warning. Where a parent already asks for a safe range, the entry is spare and the reason says so. They stay because `npm audit fix --force` would roll `markdownlint-cli2` and `@eleventy-plugin-themer/build-vite` back. Current overrides and why:
   - `glob ^13` — clears the deprecated `glob@10`. Not an advisory. Spare: `@eleventy-plugin-themer/build-vite` asks for `^13.0.6`.
   - `@tiptap/core ^3.30.4` — GHSA-cp6q-959q-f8rh (unsafe `mergeAttributes()`), via `unlighthouse › @nuxt/ui`. Spare: `@nuxt/ui` asks for `^3.31.4`.
