@@ -28,7 +28,7 @@ npm run build   # Production build
 ```text
 theme.config.mjs   # Theme constants + content overrides (colors, social, footer)
 content/           # Site content (pages, posts, data)
-  _data/           # Global data files (site.js, build.js)
+  _data/           # Global data files (site.mjs, eleventyDataSchema.js)
   posts/           # Blog posts
 overrides/         # Theme overrides
   layouts/         # Custom layout overrides
