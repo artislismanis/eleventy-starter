@@ -196,7 +196,7 @@ Legend for each scenario: `[DEV]`, `[BUILD]`, or `[BOTH]`.
 
 | #    | Scenario                 | Mode  | Steps                                        | Expected                                               |
 | ---- | ------------------------ | ----- | -------------------------------------------- | ------------------------------------------------------ |
-| 13.1 | Atom feed generated      | BUILD | `_site/feed.xml`                             | Valid Atom, ≤10 latest posts, metadata from `site.js`  |
+| 13.1 | Atom feed generated      | BUILD | `_site/feed.xml`                             | Valid Atom, ≤10 latest posts, metadata from `site.mjs` |
 | 13.2 | Pretty feed stylesheet   | BUILD | Open `feed.xml` in browser                   | XSL renders human-readable styled feed                 |
 | 13.3 | XSL passthrough          | BUILD | `_site/feed/pretty-atom-feed.xsl`            | Copied as-is                                           |
 | 13.4 | Sitemap generated        | BUILD | `_site/sitemap.xml`                          | Lists pages, excludes `permalink:false`, has `lastmod` |
@@ -263,7 +263,7 @@ Legend for each scenario: `[DEV]`, `[BUILD]`, or `[BOTH]`.
 
 | #    | Scenario                   | Mode  | Steps                                                    | Expected                                                    |
 | ---- | -------------------------- | ----- | -------------------------------------------------------- | ----------------------------------------------------------- |
-| 18.1 | `site.js` globals          | BOTH  | `{{ site.title }}` etc.                                  | Render in templates + feed                                  |
+| 18.1 | `site.mjs` globals         | BOTH  | `{{ site.title }}` etc.                                  | Render in templates + feed                                  |
 | 18.2 | Build git SHA              | BOTH  | `{{ build.gitShaShort }}`                                | Resolves from `git rev-parse`; shown in footer when enabled |
 | 18.3 | Build timestamp            | BOTH  | `{{ build.timestamp }}`                                  | Present                                                     |
 | 18.4 | Theme data file cascade    | BOTH  | Theme `data/*.js` vs user `content/_data/*.js` same name | User file wins (Eleventy native cascade)                    |
@@ -337,22 +337,22 @@ Legend for each scenario: `[DEV]`, `[BUILD]`, or `[BOTH]`.
 
 ## 24. Regression / edge cases
 
-| #    | Scenario                                 | Mode  | Steps                                             | Expected                                                                                     |
-| ---- | ---------------------------------------- | ----- | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 24.1 | Prototype pollution (theme + vite merge) | BUILD | Malicious keys in theme.js and safelist objects   | Stripped at every deep-merge site; no global pollution                                       |
-| 24.2 | Empty overrides                          | BOTH  | Empty `overrides/*` dirs (only `.gitkeep`)        | Build/dev succeed using theme defaults                                                       |
-| 24.3 | Orphan override dir                      | BUILD | Add unexpected dir under `overrides/`             | plugin-wiring test flags orphan                                                              |
-| 24.4 | `lib/` stray file                        | BUILD | Add unrecognized file in `overrides/lib/`         | plugin-wiring test flags it                                                                  |
-| 24.5 | Feature dir without entry                | BUILD | `overrides/features/x/` with no `index(.auto).js` | Flagged / not discovered                                                                     |
-| 24.6 | Reserved tags filtered                   | BOTH  | `all`/`nav`/`post`/`posts` tags                   | Excluded from tag list output                                                                |
-| 24.7 | Output sanity invariants                 | BUILD | `npm test`                                        | ≥5 HTML pages, every page non-empty `<title>`, no `undefined/null/NaN/[object Object]` hrefs |
-| 24.8 | Theme swap                               | BOTH  | Change `THEME_NAME` to another conformant theme   | Site rebuilds against new theme without code changes (LSP)                                   |
+| #    | Scenario                                 | Mode  | Steps                                                   | Expected                                                                                     |
+| ---- | ---------------------------------------- | ----- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 24.1 | Prototype pollution (theme + vite merge) | BUILD | Malicious keys in theme.config.mjs and safelist objects | Stripped at every deep-merge site; no global pollution                                       |
+| 24.2 | Empty overrides                          | BOTH  | Empty `overrides/*` dirs (only `.gitkeep`)              | Build/dev succeed using theme defaults                                                       |
+| 24.3 | Orphan override dir                      | BUILD | Add unexpected dir under `overrides/`                   | plugin-wiring test flags orphan                                                              |
+| 24.4 | `lib/` stray file                        | BUILD | Add unrecognized file in `overrides/lib/`               | plugin-wiring test flags it                                                                  |
+| 24.5 | Feature dir without entry                | BUILD | `overrides/features/x/` with no `index(.auto).js`       | Flagged / not discovered                                                                     |
+| 24.6 | Reserved tags filtered                   | BOTH  | `all`/`nav`/`post`/`posts` tags                         | Excluded from tag list output                                                                |
+| 24.7 | Output sanity invariants                 | BUILD | `npm test`                                              | ≥5 HTML pages, every page non-empty `<title>`, no `undefined/null/NaN/[object Object]` hrefs |
+| 24.8 | Theme swap                               | BOTH  | Change `THEME_NAME` to another conformant theme         | Site rebuilds against new theme without code changes (LSP)                                   |
 
 ---
 
 ### Coverage map (functionality → sections)
 
-- **Overrides**: 3 (layouts), 4 (styles), 5 (scripts/features), 6 (filters/shortcodes), 2 (data/theme.js)
+- **Overrides**: 3 (layouts), 4 (styles), 5 (scripts/features), 6 (filters/shortcodes), 2 (theme.config.mjs)
 - **Minification & optimization**: 15 (minify/critical/purge), 16 (links), 17 (PostCSS cssnano)
 - **Dev vs build divergence**: 12 (drafts), 5.10/5.11 (feature serve), 17.2/17.3 (cssnano), 19 (watch/cache), 15 (build-only opts)
 - **Security/escaping**: 8, 24.1

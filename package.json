@@ -8,7 +8,7 @@
 		"build": "npm run clean && eleventy",
 		"serve": "serve _site",
 		"format": "prettier --write .",
-		"lint:js": "cross-env DEBUG=eslint:eslint-helpers eslint",
+		"lint:js": "eslint && echo \"✓ ESLint: no problems\"",
 		"lint:css": "stylelint --allow-empty-input -f verbose \"./overrides/**/*.{css,scss}\"",
 		"lint:md": "markdownlint-cli2",
 		"lint:md:fix": "markdownlint-cli2 --fix",
@@ -65,7 +65,6 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"cross-env": "^10.0.0",
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-import-x": "^4.19.1",
