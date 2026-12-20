@@ -113,10 +113,16 @@ PurgeCSS safelist patterns merge from three layers — see `README.md` for the m
 ## Dependencies & security
 
 - **Node 24 LTS.** Pinned in `.nvmrc`, `engines` (`>=24`), the devcontainer image, and CI (via `.nvmrc`).
-- **`overrides` in `package.json`** force patched versions of vulnerable _transitive_ deps without downgrading the top-level tools (`npm audit fix --force` would roll `unlighthouse` and `markdownlint-cli2` back several minor versions — worse than the bug). Current overrides and why:
-  - `esbuild ^0.28.1` — GHSA-g7r4-m6w7-qqqr (dev-server file read), via `vite`.
-  - `@opentelemetry/core ^2.8.0` — GHSA-8988-4f7v-96qf (memory exhaustion), via `unlighthouse → lighthouse → @sentry/node`; clears the whole OTel chain.
-  - `markdownlint-cli2 › js-yaml ^4.2.0` and `markdownlint-cli2 › markdown-it ^14.2.0` — GHSA-h67p-54hq-rp68 / GHSA-38c4-r59v-3vqw (DoS); scoped so only markdownlint's tree moves.
+- **`overrides` in `package.json`** force a version of a _transitive_ dep. Most clear an advisory. `glob` clears a deprecation warning. Where a parent already asks for a safe range, the entry is spare and the reason says so. They stay because `npm audit fix --force` would roll `markdownlint-cli2` and `@eleventy-plugin-themer/build-vite` back. Current overrides and why:
+  - `glob ^13` — clears the deprecated `glob@10`. Not an advisory. Spare: `@eleventy-plugin-themer/build-vite` asks for `^13.0.6`.
+  - `@tiptap/core ^3.30.4` — GHSA-cp6q-959q-f8rh (unsafe `mergeAttributes()`), via `unlighthouse › @nuxt/ui`. Spare: `@nuxt/ui` asks for `^3.31.4`.
+  - `esbuild ^0.28.1` — GHSA-g7r4-m6w7-qqqr (dev-server file read). Live: `fontless` under `unlighthouse` asks for `^0.27.0`.
+  - `markdownlint-cli2 › js-yaml ^4.3.1` — denial of service (GHSA-5p4m-2wfm-xmqj is fixed in `4.3.1`). Scoped to `markdownlint-cli2`. Holds `js-yaml` at `4.3.2`, a major below the `5.5.0` that the parent pins.
+  - `markdownlint-cli2 › markdown-it ^14.2.0` — GHSA-38c4-r59v-3vqw (denial of service). Scoped to `markdownlint-cli2`. Holds `markdown-it` at `14.3.3`, a major below the `15.0.3` that the parent pins.
+  - `markdownlint-cli2 › smol-toml ^1.8.0` — GHSA-7w5x-hrqm-74c2 (denial of service). Scoped to `markdownlint-cli2`. Spare: the parent pins `1.9.1`.
+  - `lighthouse ^13.4.1` — GHSA-jmr9-qjv8-65gv. Keeps `extract-zip`, which has no fix, out of the tree. Keeps one copy: `@lhci/utils` pins `13.6.0`.
+  - `braces ^3.0.3` — GHSA-grv7-fg5c-xmjg (denial of service). Goes with `micromatch`.
+  - `micromatch ^4.0.8` — GHSA-952p-6rrq-rcjv (slow pattern matching). Live: `findup-sync` under `git-branch` asks for `^3.0.4`.
 - **Accepted (not overridable):** `js-yaml@3.x` via `gray-matter` (Eleventy's front-matter parser) and `@lhci/utils`. The only patched release is `js-yaml@4.2.0`, but `gray-matter` calls the removed `safeLoad()` API — forcing 4.x breaks the build. These are build-time tools parsing **trusted, first-party input** (your front-matter, your lighthouse config); the DoS needs hostile YAML, which can't reach the build. Leave for upstream Eleventy to resolve. CI's audit gate runs at `--audit-level=high`, so these moderates don't fail builds.
 
 ## When in doubt
