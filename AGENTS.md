@@ -1,6 +1,6 @@
-# AGENTS.md
+# eleventy-starter
 
-Guidance for Claude Code and other AI agents working in this repository. For framework architecture (cascade, override resolution, security model, etc.), read the `@eleventy-plugin-themer` plugin docs — this file covers integration only.
+For framework architecture (cascade, override resolution, security model, etc.), read the [rules of the plugin repo](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md) — this file covers integration only.
 
 ## Project shape
 
@@ -16,7 +16,7 @@ Pieces:
 - `eleventy.config.mjs` — the integration: registers `eleventyPluginThemer` (core) + `eleventyPluginThemerVite` (build adapter)
 - `scripts/deploy.mjs` — AWS S3 + Amplify deployment
 
-For how the override cascade works under the hood, see the plugin's `CLAUDE.md`.
+For how the override cascade works under the hood, see [its `AGENTS.md`](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md).
 
 ## Common commands
 
@@ -30,7 +30,7 @@ npm run lint:md    # markdownlint only (content authoring)
 npm run lint:md:fix
 
 npm run deploy        # deploy to AWS (main only)
-npm run deploy:dry    # show what would change
+npm run deploy:dry    # show what would change (main only, needs a built _site/)
 npm run deploy:force  # deploy from any branch
 ```
 
@@ -48,7 +48,7 @@ User-facing theme config lives in the default export of `theme.config.mjs` (proj
    ```yaml
    ---
    title: My Post
-   layout: layouts/post.njk
+   layout: post.njk
    features:
      - code-highlighting
    eleventyNavigation:
@@ -74,17 +74,7 @@ Place the file at the matching path under `overrides/`. The plugin's cascade pic
 
 Configured in `eleventy.config.mjs` under `optimizations`:
 
-```js
-const options = {
-  optimizations: {
-    purgeCSS: true,
-    criticalCSS: true,
-    minifyHTML: true,
-    validateLinks: true,
-    preserveNonHtml: { extensions: ['xml', 'txt', 'xsl'] },
-  },
-};
-```
+Keep `preserveNonHtml` before `validateLinks`, so the restored files (`feed.xml`, `sitemap.xml`, `robots.txt`) exist when links are checked.
 
 PurgeCSS safelist patterns merge from three layers — see `README.md` for the merge rules.
 
@@ -99,34 +89,25 @@ PurgeCSS safelist patterns merge from three layers — see `README.md` for the m
 | `eleventy.config.mjs`                 | Plugin registration, optimizations, dirs                                          |
 | `theme.config.mjs`                    | Theme constants + presentation overrides (validated vs schema)                    |
 | `content/_data/site.mjs`              | Site identity + theme-agnostic data (social/analytics/branding/comments/features) |
-| `content/_data/eleventyDataSchema.js` | Front-matter validation (uses `featuresFrontMatterSchema`)                        |
+| `content/_data/eleventyDataSchema.js` | Front-matter validation (re-exports `themerDataSchema`)                           |
 | `overrides/lib/filters.mjs`           | Project-specific Nunjucks filters                                                 |
 | `overrides/lib/shortcodes.mjs`        | Project-specific shortcodes                                                       |
 
 ## Conventions
 
 - **Indentation: tabs (width 2).** `.editorconfig` and Prettier agree. Markdown is space-indented.
-- **`lint:js` echoes a success line.** ESLint prints nothing on a clean run, which reads as "did it even run?". The script appends `&& echo "✓ ESLint: no problems"` so a passing run is visible. (This replaced an earlier `DEBUG=eslint:eslint-helpers` hack that surfaced ESLint's internal debug log for the same reason — dropped because it's a private namespace and pulled in `cross-env`.)
+- **`lint:js` echoes a success line.** ESLint prints nothing on a clean run, which reads as "did it even run?". The script appends `&& echo "✓ ESLint: no problems"` so a passing run is visible.
 - **Markdown linting** is wired through Husky pre-commit; relaxed rules (no MD013/MD033) for content-author ergonomics.
-- **Lightweight Vitest suite** at `__tests__/` covers build smoke, content front-matter schema validation, and output sanity. Run with `npm test`.
+- **Lightweight Vitest suite** at `__tests__/` covers build smoke, plugin wiring, content front-matter schema validation, and output sanity. Run with `npm test`.
 
 ## Dependencies & security
 
-- **Node 26 LTS.** Pinned in `.nvmrc`, `engines` (`>=26`), the devcontainer image, and CI (via `.nvmrc`).
-- **`overrides` in `package.json`** force a version of a _transitive_ dep. Most clear an advisory. `glob` clears a deprecation warning. Where a parent already asks for a safe range, the entry is spare and the reason says so. They stay because `npm audit fix --force` would roll `markdownlint-cli2` and `@eleventy-plugin-themer/build-vite` back. Current overrides and why:
-  - `glob ^13` — clears the deprecated `glob@10`. Not an advisory. Spare: `@eleventy-plugin-themer/build-vite` asks for `^13.0.6`.
-  - `@tiptap/core ^3.30.4` — GHSA-cp6q-959q-f8rh (unsafe `mergeAttributes()`), via `unlighthouse › @nuxt/ui`. Spare: `@nuxt/ui` asks for `^3.31.4`.
-  - `esbuild ^0.28.1` — GHSA-g7r4-m6w7-qqqr (dev-server file read). Live: `fontless` under `unlighthouse` asks for `^0.27.0`.
-  - `markdownlint-cli2 › js-yaml ^4.3.1` — denial of service (GHSA-5p4m-2wfm-xmqj is fixed in `4.3.1`). Scoped to `markdownlint-cli2`. Holds `js-yaml` at `4.3.2`, a major below the `5.5.0` that the parent pins.
-  - `markdownlint-cli2 › markdown-it ^14.2.0` — GHSA-38c4-r59v-3vqw (denial of service). Scoped to `markdownlint-cli2`. Holds `markdown-it` at `14.3.3`, a major below the `15.0.3` that the parent pins.
-  - `markdownlint-cli2 › smol-toml ^1.8.0` — GHSA-7w5x-hrqm-74c2 (denial of service). Scoped to `markdownlint-cli2`. Spare: the parent pins `1.9.1`.
-  - `lighthouse ^13.4.1` — GHSA-jmr9-qjv8-65gv. Keeps `extract-zip`, which has no fix, out of the tree. Keeps one copy: `@lhci/utils` pins `13.6.0`.
-  - `braces ^3.0.3` — GHSA-grv7-fg5c-xmjg (denial of service). Goes with `micromatch`.
-  - `micromatch ^4.0.8` — GHSA-952p-6rrq-rcjv (slow pattern matching). Live: `findup-sync` under `git-branch` asks for `^3.0.4`.
-- **Accepted (not overridable):** `js-yaml@3.x` via `gray-matter` (Eleventy's front-matter parser) and `@lhci/utils`. The only patched release is `js-yaml@4.2.0`, but `gray-matter` calls the removed `safeLoad()` API — forcing 4.x breaks the build. These are build-time tools parsing **trusted, first-party input** (your front-matter, your lighthouse config); the DoS needs hostile YAML, which can't reach the build. Leave for upstream Eleventy to resolve. CI's audit gate runs at `--audit-level=high`, so these moderates don't fail builds.
+- **Node 26 LTS.** Change `.nvmrc`, `engines` and the devcontainer image together. CI reads `.nvmrc`.
+- **`overrides` in `package.json`** mostly patch security holes in packages that other packages pull in. Before you drop one, install without it and run `npm audit`. Never run `npm audit fix --force`: it moves `markdownlint-cli2` and `@eleventy-plugin-themer/build-vite` back by several versions.
+- **Leave `js-yaml` 3 under `gray-matter`.** `gray-matter` calls `safeLoad()`, which `js-yaml` 4 removed. Forcing 4 breaks the build.
 
 ## When in doubt
 
-- Plugin internals → read `@eleventy-plugin-themer/CLAUDE.md`
+- Plugin internals → read [the plugin repo](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md)
 - This repo's structure → read `README.md`
 - Don't reach into the plugin's internal modules. Only `@eleventy-plugin-themer/core`, `/build-vite`, and `/theme-base` (plus their documented subpaths) are stable surfaces.

@@ -3,6 +3,7 @@
 export default {
 	globs: ['./content/**/*.{md,markdown}', './docs/**/*.md', './*.md'],
 	ignores: [
+		'./CLAUDE.md',
 		'./.husky/**',
 		'./_site/**',
 		'./.11ty-vite/**',
