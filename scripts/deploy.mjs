@@ -25,7 +25,7 @@
  */
 
 import { existsSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import 'dotenv/config';
@@ -161,14 +161,14 @@ const syncToS3 = async () => {
 		dryRun: config.dryRun,
 	});
 
-	const created = result.created ?? [];
+	const uploaded = [...(result.created ?? []), ...(result.updated ?? [])];
 	const deleted = result.deleted ?? [];
-	const uploadCount = created.length;
+	const uploadCount = uploaded.length;
 	const deleteCount = deleted.length;
 
 	if (uploadCount > 0) {
 		log.info('  Uploaded:');
-		created.forEach((item) => log.info(`    ✓ ${item.id}`));
+		uploaded.forEach((item) => log.info(`    ✓ ${item.id}`));
 	}
 
 	if (deleteCount > 0) {
@@ -220,7 +220,7 @@ const triggerAmplifyDeployment = async () => {
 // Main
 // =============================================================================
 
-const main = async () => {
+export const main = async () => {
 	log.info('\n🚀 S3 + Amplify Deployer\n');
 
 	// Validate configuration
@@ -266,4 +266,9 @@ const main = async () => {
 	}
 };
 
-main();
+if (
+	process.argv[1] &&
+	resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+	main();
+}
