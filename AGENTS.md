@@ -1,6 +1,6 @@
 # eleventy-starter
 
-For framework architecture (cascade, override resolution, security model, etc.), read the [rules of the plugin repo](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md) — this file covers integration only.
+For framework architecture (cascade, override resolution, security model, etc.), read [Cascade Resolution](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/packages/core/README.md#cascade-resolution) and the other READMEs of the plugin — this file covers integration only.
 
 ## Project shape
 
@@ -16,7 +16,7 @@ Pieces:
 - `eleventy.config.mjs` — the integration: registers `eleventyPluginThemer` (core) + `eleventyPluginThemerVite` (build adapter)
 - `scripts/deploy.mjs` — AWS S3 + Amplify deployment
 
-For how the override cascade works under the hood, see [its `AGENTS.md`](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md).
+For how the override cascade works under the hood, see [Cascade Resolution](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/packages/core/README.md#cascade-resolution).
 
 ## Common commands
 

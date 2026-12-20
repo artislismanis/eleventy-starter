@@ -2,7 +2,7 @@
 
 A scaffolding for building static websites with [Eleventy](https://www.11ty.dev/) and the `@eleventy-plugin-themer` framework.
 
-The starter showcases integration patterns; the plugin is treated as a black box. For framework internals (cascade resolution, override discovery, security model), see the plugin's own `README.md` / [`AGENTS.md`](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/AGENTS.md).
+The starter showcases integration patterns; the plugin is treated as a black box. For framework internals (cascade resolution, override discovery, security model), see [Cascade Resolution](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/packages/core/README.md#cascade-resolution) and the plugin's other READMEs.
 
 ## Getting Started
 
