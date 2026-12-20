@@ -218,19 +218,19 @@ Legend for each scenario: `[DEV]`, `[BUILD]`, or `[BOTH]`.
 
 ## 15. Build optimizations (minification & friends)
 
-| #     | Scenario                     | Mode  | Steps                                                                                     | Expected                                                  |
-| ----- | ---------------------------- | ----- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 15.1  | HTML minified                | BUILD | Inspect any `_site/*.html`                                                                | Inter-tag whitespace + comments removed; reduction logged |
-| 15.2  | minifyHTML disabled          | BUILD | `minifyHTML: false`                                                                       | HTML left unminified                                      |
-| 15.3  | minifyHTML custom opts       | BUILD | `minifyHTML: { collapseBooleanAttributes:false }`                                         | Option honored                                            |
-| 15.4  | Critical CSS inlined         | BUILD | Inspect `<head>`                                                                          | Above-fold CSS inlined in `<style>`, source pruned        |
-| 15.5  | criticalCSS via env toggle   | BUILD | `GENERATE_CRITICAL_CSS` flag                                                              | Toggles critical CSS generation cost                      |
-| 15.6  | PurgeCSS removes unused      | BUILD | Compare CSS size pre/post                                                                 | Unused selectors removed; reduction % logged              |
-| 15.7  | PurgeCSS default safelist    | BUILD | Use `is-*`/`has-*`/`js-*`/`page-*` classes only in JS                                     | Preserved despite not in static HTML                      |
-| 15.8  | PurgeCSS theme safelist      | BUILD | Theme safelist (`data-theme`, `language-`, `token`, `diff-highlight`, greedy `language-`) | Preserved; theme greedy patterns stay at head of array    |
-| 15.9  | PurgeCSS site safelist merge | BUILD | Add `purgeCSS: { safelist: { deep:[/widget/], standard:[/^widget-/] } }`                  | Merged after theme entries (deduped); selectors preserved |
-| 15.10 | PurgeCSS boolean vs object   | BUILD | Switch `purgeCSS: true` ↔ object form                                                     | Both valid; object adds safelist                          |
-| 15.11 | All optimizations off        | BUILD | Set every optimization `false`                                                            | Plain unoptimized build still valid                       |
+| #     | Scenario                     | Mode  | Steps                                                                                   | Expected                                                  |
+| ----- | ---------------------------- | ----- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 15.1  | HTML minified                | BUILD | Inspect any `_site/*.html`                                                              | Inter-tag whitespace + comments removed; reduction logged |
+| 15.2  | minifyHTML disabled          | BUILD | `minifyHTML: false`                                                                     | HTML left unminified                                      |
+| 15.3  | minifyHTML custom opts       | BUILD | `minifyHTML: { collapseBooleanAttributes:false }`                                       | Option honored                                            |
+| 15.4  | Critical CSS inlined         | BUILD | Inspect `<head>`                                                                        | Above-fold CSS inlined in `<style>`, source pruned        |
+| 15.5  | criticalCSS via env toggle   | BUILD | `GENERATE_CRITICAL_CSS` flag                                                            | Toggles critical CSS generation cost                      |
+| 15.6  | PurgeCSS removes unused      | BUILD | Compare CSS size pre/post                                                               | Unused selectors removed; reduction % logged              |
+| 15.7  | PurgeCSS default safelist    | BUILD | Use `is-*`/`has-*`/`js-*`/`page-*` classes only in JS                                   | Preserved despite not in static HTML                      |
+| 15.8  | PurgeCSS theme safelist      | BUILD | Theme safelist (`data-theme`, `token`, `diff-highlight`, greedy `language-` and `href`) | Preserved; theme greedy patterns stay at head of array    |
+| 15.9  | PurgeCSS site safelist merge | BUILD | Add `purgeCSS: { safelist: { deep:[/widget/], standard:[/^widget-/] } }`                | Merged after theme entries (deduped); selectors preserved |
+| 15.10 | PurgeCSS boolean vs object   | BUILD | Switch `purgeCSS: true` ↔ object form                                                   | Both valid; object adds safelist                          |
+| 15.11 | All optimizations off        | BUILD | Set every optimization `false`                                                          | Plain unoptimized build still valid                       |
 
 ---
 
