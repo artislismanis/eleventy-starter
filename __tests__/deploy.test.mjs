@@ -1,3 +1,9 @@
+import { spawnSync } from 'child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const send = vi.fn(async () => ({ jobSummary: { jobId: '1' } }));
@@ -85,5 +91,27 @@ describe('deploy script', () => {
 		const out = await runDeploy({});
 		expect(out).toContain('No changes detected');
 		expect(send).not.toHaveBeenCalled();
+	});
+
+	it('runs main when started through a symlink', async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'deploy-link-'));
+		try {
+			const link = join(dir, 'deploy.mjs');
+			symlinkSync(
+				fileURLToPath(new URL('../scripts/deploy.mjs', import.meta.url)),
+				link,
+			);
+			const res = spawnSync(process.execPath, [link], {
+				cwd: dir,
+				encoding: 'utf8',
+				env: { ...process.env, S3_BUCKET: '' },
+			});
+			expect(res.status).toBe(1);
+			expect(res.stdout + res.stderr).toContain(
+				'S3_BUCKET environment variable is required',
+			);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

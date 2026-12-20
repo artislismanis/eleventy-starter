@@ -24,8 +24,8 @@
  *   AMPLIFY_BRANCH_NAME  Amplify branch name (default: main) - also used as S3 folder prefix
  */
 
-import { existsSync } from 'fs';
-import { join, dirname, resolve } from 'path';
+import { existsSync, realpathSync } from 'fs';
+import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 import 'dotenv/config';
@@ -266,9 +266,14 @@ export const main = async () => {
 	}
 };
 
-if (
-	process.argv[1] &&
-	resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+const isEntryPoint = () => {
+	try {
+		return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+	} catch {
+		return false;
+	}
+};
+
+if (isEntryPoint()) {
 	main();
 }
