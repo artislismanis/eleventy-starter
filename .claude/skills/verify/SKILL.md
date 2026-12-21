@@ -12,7 +12,7 @@ description: Try a change for real before you commit it. Run after any change to
 3. Serve it on a spare port and keep the process id:
 
    ```bash
-   npx serve _site -l 5055 > /dev/null 2>&1 &
+   node_modules/.bin/serve _site -l 5055 > /dev/null 2>&1 &
    SERVE_PID=$!
    ```
 
@@ -25,8 +25,6 @@ description: Try a change for real before you commit it. Run after any change to
    ```
 
 6. `kill $SERVE_PID`. Stop it before you commit, and when a step fails.
-
-The `serve` process runs as a child of `npx`. If `kill $SERVE_PID` leaves the port busy, find the leftover with `pgrep -af 'serve _site'` and kill that process id.
 
 ## Which page to fetch
 
