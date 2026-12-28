@@ -2,6 +2,8 @@
 
 The deploy script copies `_site/` to a private S3 bucket. It then asks AWS Amplify to publish it. You can set up AWS by script or by hand.
 
+The Amplify app must have no Git repo behind it. The script reuses an app that has the name you type. Check that app for a repo too.
+
 ## Set up by script
 
 You need the AWS CLI with admin rights. You also need `jq`. Then run:
@@ -35,7 +37,7 @@ The script also prints an `npm install` line with package names. A plain `npm in
 Create these in AWS:
 
 1. A private S3 bucket.
-2. An Amplify app with a branch.
+2. An Amplify app with a branch. In the Amplify console, choose **Upload code**.
 3. The bucket policy below.
 4. An IAM policy with the rights below.
 5. An IAM user with that policy, and an access key for the user.
