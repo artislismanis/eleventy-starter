@@ -104,7 +104,7 @@ PurgeCSS safelist patterns merge from three layers — see `README.md` for the m
 
 - **Node 26 LTS.** Change `.nvmrc`, `engines` and the devcontainer image together. CI reads `.nvmrc`.
 - **`overrides` in `package.json`** mostly patch security holes in packages that other packages pull in. Before you drop one, install without it and run `npm audit`. Never run `npm audit fix --force`: it moves `markdownlint-cli2` and `@eleventy-plugin-themer/build-vite` back by several versions.
-- **Leave `js-yaml` 3 under `gray-matter`.** `gray-matter` calls `safeLoad()`, which `js-yaml` 4 removed. Forcing 4 breaks the build.
+- **Leave `js-yaml` 3 under `gray-matter`.** Only the tests load `gray-matter`, which calls `safeLoad()`. `js-yaml` 4 removed it, so forcing 4 breaks the tests. Eleventy reads front matter with `@11ty/gray-matter`, which uses `js-yaml` 4.
 
 ## When in doubt
 

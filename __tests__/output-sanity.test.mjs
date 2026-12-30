@@ -73,6 +73,11 @@ describe('output sanity', () => {
 		});
 		expect(failures).toEqual([]);
 	});
+
+	it('sitemap.xml lists the feed', () => {
+		const xml = fs.readFileSync(path.join(sitePath, 'sitemap.xml'), 'utf8');
+		expect(xml).toMatch(/<loc>[^<]*\/feed\.xml<\/loc>/);
+	});
 });
 
 /**
@@ -89,7 +94,7 @@ describe('vite optimisations ran', () => {
 	});
 
 	it('minifyHTML stripped inter-tag whitespace', () => {
-		// html-minifier-terser collapses the boilerplate between <!doctype>
+		// htmlnano collapses the boilerplate between <!doctype>
 		// and <html>, and between <head>/<body>/their children. If any of
 		// those still has a newline between adjacent block tags, the
 		// minifier didn't run.
