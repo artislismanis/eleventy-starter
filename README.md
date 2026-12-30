@@ -95,6 +95,8 @@ The safelist supports three types of patterns (matching [PurgeCSS safelist optio
 
 `scripts/deploy.mjs` is an opinionated AWS S3 + Amplify deployment script tailored to this starter's author. It is **not** part of the framework — keep it, replace it, or delete it depending on where you host.
 
+To set up AWS for `npm run deploy`, follow [the AWS setup guide](docs/aws_setup.md).
+
 ### Swapping in another target
 
 The build output is a plain static site at `_site/`. Any host that serves a directory will work; replace the `deploy` script in `package.json` with whatever your host expects. Common alternatives:
