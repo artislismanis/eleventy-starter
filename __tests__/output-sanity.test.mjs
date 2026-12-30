@@ -73,6 +73,11 @@ describe('output sanity', () => {
 		});
 		expect(failures).toEqual([]);
 	});
+
+	it('sitemap.xml lists the feed', () => {
+		const xml = fs.readFileSync(path.join(sitePath, 'sitemap.xml'), 'utf8');
+		expect(xml).toMatch(/<loc>[^<]*\/feed\.xml<\/loc>/);
+	});
 });
 
 /**
