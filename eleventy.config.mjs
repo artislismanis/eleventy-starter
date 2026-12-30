@@ -61,6 +61,7 @@ export default async function (eleventyConfig) {
 		outputPath: '/feed.xml',
 		stylesheet: 'feed/pretty-atom-feed.xsl',
 		collection: { name: 'posts', limit: 10 },
+		templateData: { eleventyExcludeFromCollections: false },
 		metadata: {
 			language: siteData.language,
 			title: siteData.title,
