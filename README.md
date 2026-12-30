@@ -26,9 +26,9 @@ npm run build   # Production build
 ## Project Structure
 
 ```text
-theme.config.mjs   # Theme constants + content overrides (colors, social, footer)
+theme.config.mjs   # Theme constants + presentation overrides (colors, footer)
 content/           # Site content (pages, posts, data)
-  _data/           # Global data files (site.mjs, eleventyDataSchema.js)
+  _data/           # Global data files (site.mjs with social links, eleventyDataSchema.js)
   posts/           # Blog posts
 overrides/         # Theme overrides
   layouts/         # Custom layout overrides
@@ -59,7 +59,7 @@ The production build runs PurgeCSS to remove unused CSS. The safelist (patterns 
 2. **Theme** -- declared in the theme's `theme.json` under `build.purgeCSS.safelist`
 3. **Site config** -- declared in `eleventy.config.mjs` (this repo)
 
-Layers 2 and 3 follow the framework's general merge rule: theme array entries come first and the site appends (deduped). Object keys: site wins. See the [build-vite optimization merge docs](../../node_modules/@eleventy-plugin-themer/build-vite/README.md#how-optimizations-merges-with-themejsonbuild) for the full rule.
+Layers 2 and 3 follow the framework's general merge rule: theme array entries come first and the site appends (deduped). Object keys: site wins. See the [build-vite optimization merge docs](https://github.com/artislismanis/eleventy-plugin-themer/blob/main/packages/build/vite/README.md#how-optimizations-merges-with-themejsonbuild) for the full rule.
 
 If you add a feature that uses CSS selectors applied dynamically via JavaScript (not present in the static HTML), you need to safelist those patterns. Pass an object to `purgeCSS` instead of `true`:
 
