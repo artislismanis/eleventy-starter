@@ -19,7 +19,6 @@
  * Environment Variables:
  *   S3_BUCKET            (required) S3 bucket name
  *   AWS_REGION           AWS region (default: eu-west-2)
- *   SITE_DIR             Build output directory (default: _site)
  *   AMPLIFY_APP_ID       Amplify app ID (required for Amplify deployment)
  *   AMPLIFY_BRANCH_NAME  Amplify branch name (default: main) - also used as S3 folder prefix
  */
